@@ -7,8 +7,21 @@ const { MongoClient } = require('mongodb');
 
 app.use(express.json());
 
-const FINNHUB_API_KEY = '';
-const POLYGON_API_KEY = '';
+const FINNHUB_API_KEY = process.env.FINNHUB_API_KEY;
+const POLYGON_API_KEY = process.env.POLYGON_API_KEY;
+
+const requiredEnvironmentVariables = {
+  FINNHUB_API_KEY,
+  POLYGON_API_KEY,
+  MONGODB_URI: process.env.MONGODB_URI,
+};
+const missingEnvironmentVariables = Object.entries(requiredEnvironmentVariables)
+  .filter(([, value]) => !value)
+  .map(([name]) => name);
+
+if (missingEnvironmentVariables.length) {
+  throw new Error(`Missing environment variables: ${missingEnvironmentVariables.join(', ')}`);
+}
 
 // Enable CORS middleware
 app.use(cors());
@@ -240,7 +253,7 @@ app.get('/quoteDetails', async (req, res) => {
   }
 });
 
-const uri = "mongodb+srv://venkatna:ash1304@cluster0.0ljk6o2.mongodb.net/?retryWrites=true&w=majority";
+const uri = process.env.MONGODB_URI;
 const client = new MongoClient(uri);
 
 async function connectToDatabase() {
@@ -447,9 +460,8 @@ app.get('/portfolio', async (req, res) => {
 });
 
 // Start the server
-const PORT = 8080;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server is listening on port ${PORT}`);
 });
-
 
